@@ -5,7 +5,6 @@ import dotenv from 'dotenv';
 
 // Load environment variables
 dotenv.config();
-
 const app = express();
 const PORT = process.env.PORT || 3000;
 const NODE_ENV = process.env.NODE_ENV || 'development';
@@ -19,8 +18,7 @@ app.set('views', path.join(__dirname, 'views'));
 
 // Request logging middleware
 app.use((req, res, next) => {
-  const timestamp = new Date().toISOString();
-  console.log(`[${timestamp}] ${req.method} ${req.path}`);
+  console.log(`${new Date().toISOString()} - ${req.method} ${req.url}`);
   next();
 });
 
@@ -37,28 +35,23 @@ app.use('/', weatherRoutes);
 
 // Error handling middleware (must be after routes)
 app.use((err, req, res, next) => {
-  console.error('Error:', err.stack);
-  
-  // If response was already sent, delegate to default error handler
+  console.error("Error",err.stack);
   if (res.headersSent) {
     return next(err);
   }
-  
-  // Determine status code
-  const statusCode = err.statusCode || 500;
-  
-  // Render error page
+  const statusCode = err.status || 500;
+  //render error page for HTML requests
   res.status(statusCode).render('error', { 
-    message: err.message || 'Something went wrong!',
-    error: NODE_ENV === 'development' ? err : {} 
+    error: err || 'Internal Server Error', 
+    statusCode: statusCode,
+  error:NODE_ENV === 'development' ? err.message : 'An unexpected error occurred'
   });
 });
-
 // 404 handler (must be last, after all routes and error handlers)
-app.use((req, res) => {
-  res.status(404).render('404', { url: req.url });
-});
-
+app.use((req,res)=>{
+  res.status(404).render('404',{url:req.url})
+})
+ 
 // Start server
 app.listen(PORT, () => {
   console.log(`\n🚀 Server is running on http://localhost:${PORT}`);

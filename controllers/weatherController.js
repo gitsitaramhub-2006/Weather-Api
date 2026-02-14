@@ -78,7 +78,7 @@ export const getWeather = async (city) => {
     return response.data;
   } catch (error) {
     // Handle different types of errors
-    if (error.code === 'ECONNABORTED') {
+    if (error.code === 'e') {
       throw new Error('Request timeout. Please try again.');
     }
     
